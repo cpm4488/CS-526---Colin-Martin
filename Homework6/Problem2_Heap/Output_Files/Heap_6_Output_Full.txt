@@ -1,0 +1,52 @@
+C:\Users\hapha\Desktop\CS 526\HW6> python3 Problem2_Heap_v2.py < heap_input6.txt
+Input values: [7, 7, 7, 7, 7, 7, 7, 7]
+
+After insert(7):
+  7
+
+After insert(7):
+    7
+   /
+  7
+
+After insert(7):
+    7
+   / \
+  7   7
+
+After insert(7):
+        7
+      /   \
+    7       7
+   /
+  7
+
+After insert(7):
+        7
+      /   \
+    7       7
+   / \
+  7   7
+
+After insert(7):
+        7
+      /   \
+    7       7
+   / \     /
+  7   7   7
+
+After insert(7):
+        7
+      /   \
+    7       7
+   / \     / \
+  7   7   7   7
+
+After insert(7):
+                7
+            /       \
+        7               7
+      /   \           /   \
+    7       7       7       7
+   /
+  7
