@@ -61,3 +61,36 @@ solve() reads the list with json.loads(), inserts the values one at a time, and 
 1) cd C:\Users\... <- this should point to where you saved the files
 2) python3 Problem2_Heap.py < heap_input1.txt (For input files 2 through 10, change the file name accordingly)
 
+
+Problem 3 (Running Median) --------------------------------------------
+
+--Introduction:
+Sales come in one at a time, and after each one the program prints the median of all the sales so far (the average of the two middle values if the count is even). The input is one list of sales, and the output is the list of running medians.
+
+--Algorithm:
+Core Idea- The sales are split into a lower half and an upper half. The lower half is a max-heap, so its top is its biggest value, and the upper half is a min-heap, so its top is its smallest value. Those two tops sit in the middle, so the median is always one of them or their average.
+
+What has to stay true after each sale-
+1) Every value in the lower half is <= every value in the upper half.
+2) The two halves are the same size, or one has 1 more value.
+With both true, the median is just a peek() at the top of the bigger half (or the average of both tops), which is O(1).
+
+How it uses my heap- Both halves are the MinHeap from Problem 2. The lower half stores each sale as a negative number, so the biggest sale becomes the smallest negative and sits at the root. It gets flipped back when it's read.
+
+Core Functions-
+add_sale(lower, upper, sale): Puts the sale in the lower half if it's <= the lower top, otherwise in the upper half (rule 1). If one half gets 2 bigger than the other, its top is moved to the other half with extract_min() and insert() (rule 2).
+current_median(lower, upper): Returns the top of the bigger half, or the average of both tops.
+running_medians(sales): Calls add_sale() and current_median() for every sale.
+
+General Flow-
+solve() reads the list with json.loads(), runs running_medians(), and prints the running medians (empty list prints [])
+
+--Interesting Facts:
+- This works as the sales come in, without knowing what sales are coming next. Each new sale only changes the tops of the two halves a little, so the median is ready right after every sale instead of being recalculated from scratch.
+
+- Instead of writing a separate max-heap class, I stored the lower half as negative numbers in my Problem 2 MinHeap. Flipping the signs flips the order, so one class handles both halves and I didn't have to write or test any new heap code.
+
+--How to run (command prompt):
+1) cd C:\Users\... <- this should point to where you saved the files (Problem2_Heap.py also needs to be in the same folder)
+2) python3 Problem3_RunningMedian.py < median_input1.txt (For input files 2 through 11, change the file name accordingly)
+
