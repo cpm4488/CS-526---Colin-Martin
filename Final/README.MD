@@ -31,7 +31,7 @@ General Flow-
 solve() calls read_mountain(), then longest_run(), then prints the result.
 
 --Interesting Facts:
-- The border ring means there's no "am I off the edge?" check anywhere. A border cell is never lower than a real one so it just never gets picked.
+- The border ring puts an extra pair of rows/columns of dummy cells around the grid. This is set and used to block the edges of the grid and to keep everything confined by using a height larger than the known maximum possible height (greater than a 32 bit int). Since a border cell is never lower than a real one, it just never gets picked.
 - A memoized DFS was clearly the route to go with this, python's recursion limit could have been hit with some of the larger sample inputs.
 - Kahn's algorithm from the graphs lecture would also work (in-degree = number of strictly lower neighbors), but sorting by height already hands you a topological order, so I just sorted.
 - It has to be strictly lower. Equal heights aren't downhill, so a flat area doesn't add anything to a run.
@@ -39,3 +39,39 @@ solve() calls read_mountain(), then longest_run(), then prints the result.
 --How to run (command prompt):
 1) cd C:\Users\... <- this should point to where you saved the files
 2) python3 Problem1_Ski.py ski_input1.txt (For input files 2 - 8, change the file name accordingly)
+
+Problem 2 (Flood) --------------------------------------------
+
+--Introduction:
+Open cracks grow by 1 each time unit, I can fix one crack per time unit, and the ground drains a fixed amount each time unit. The program prints "SAFE" and the peak water level, or "FLOOD", the time unit, and the water level when it happened.
+
+--Algorithm:
+Core Idea- Each time unit, fix the biggest open crack.
+
+The heart is the loop in simulate(). For each time unit t:
+1) Push every crack that appears at time t onto a max-heap.
+2) Pop the biggest crack and fix it.
+3) water = max(0, water + total size of open cracks - drain). If water >= threshold it's a FLOOD, otherwise update the peak.
+4) Move to t + 1.
+
+Why I chose a biggest first approach: every open crack grows at the same rate, so a bigger crack stays bigger. If a plan fixes a smaller crack A before a bigger crack B, swapping them leaves the smaller crack open in between, so the water is never higher at any time unit. That makes biggest-first the lowest water at every step: lowest peak if safe, latest possible flood if not.
+
+Time optimizations (what makes the loop fast on the 1,000,000 crack files):
+1) Key that never changes: a crack that appears at time a with size s has size s + (t - a) at time t. I store key = s - a, so its size is just key + t. Step 4's growth happens on its own when t goes up, and the biggest key is always the biggest crack, so nothing in the heap ever needs updating.
+2) Running total: key_total (sum of the open keys) and open_count give the total open size in step 3 as key_total + open_count * t, with no loop over the heap.
+3) Skipping quiet time: when nothing is open, jump straight to the next crack's time and drain all that water at once. Every time unit that's actually simulated fixes a crack, so there are at most n of them.
+4) Stopping early at the first flood or once the last crack is fixed, and reading the whole input in one call.
+
+Core Functions-
+simulate(): heart of the algorithm, the loop above.
+crack_key(time, size): returns size - time.
+read_input(source): reads the whole input in one call.
+MaxHeap: List-based max-heap (adapted from HW6), with push() and pop() in O(log n).
+
+--Interesting Facts:
+- Though the disuse of heapq wasn't stated in the instructions, I still decided to write my own max-heap. I figured the disuse of it would was implied because other homeworks didn't allow for it.
+- Python ints don't overflow, so nothing special is needed even when the water numbers get huge.
+
+--How to run (command prompt):
+1) cd C:\Users\... <- this should point to where you saved the files
+2) python3 Problem2_Flood.py < flood_1.txt (For input files 2 - 12, change the file name accordingly)
