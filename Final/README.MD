@@ -75,3 +75,41 @@ MaxHeap: List-based max-heap (adapted from HW6), with push() and pop() in O(log 
 --How to run (command prompt):
 1) cd C:\Users\... <- this should point to where you saved the files
 2) python3 Problem2_Flood.py < flood_1.txt (For input files 2 - 12, change the file name accordingly)
+
+Problem 3 (Paving the Park Trails with Kruskal's Algorithm) --------------------------------------------
+
+--Introduction:
+Using Kruskal's algorithm, find the cheapest set of trails that connects every site in the park (a minimum spanning tree). Output is "Trails to pave:" with each trail in the order Kruskal's accepted it, then "Total cost: ...". If there's no way to connect every site it prints "Cannot connect all sites".
+
+--Algorithm:
+Core Idea- Go cheapest to most expensive, and pave a trail only if it connects two groups that aren't connected yet. Stop when sites - 1 trails are paved (a spanning tree on n sites has exactly n - 1 edges).
+
+Union-find:
+- Two dictionaries keyed by site name: parent and sz. Each site starts as its own group, so parent[site] = site and sz[site] = 1.
+- find() follows the parent links up to the leader (the site whose parent is itself), then points every site it passed straight at the leader (path compression), so the next find() on them is one hop.
+- union() finds both leaders. If they're different, the smaller group's leader goes under the bigger group's leader (union by size), which keeps the chains short.
+
+--How it detects a cycle:
+Before paving a trail, union() checks whether both ends already have the same leader. If they do, the two sites are already connected through other paved trails, so adding this one would close a loop. union() returns False and the trail is skipped. This also covers self-loops (same site on both ends) and duplicate trails (once the cheapest copy is paved, the rest are cycles), so neither needed special code.
+
+--Heart of the algorithm (main):
+1) Read the site names and trails. Any site that only appears in a trail still gets added.
+2) Sort the trails by cost with sort() and get_cost(). The sort is stable, so equal-cost trails stay in input order.
+3) Go through the trails in order and call union() on each one. If it returns True, pave the trail and add its cost to the total.
+4) Stop as soon as sites - 1 trails are paved. This is the time optimization, since the more expensive end of the list usually never gets touched.
+5) If it runs out of trails before that, print "Cannot connect all sites". Otherwise print the trails and the total.
+
+Core Functions-
+find(parent, x): returns the leader of x's group, with path compression.
+union(parent, sz, a, b): joins the groups of a and b by size. Returns False if they were already in the same group.
+get_cost(trail): returns a trail's cost, used as the sort key.
+main(): the heart of the algorithm, described above.
+
+--Interesting Facts:
+- Ties can change which trails get picked but never the total cost.
+- One site means no trails needed, so the total is 0.
+
+--How to run (command prompt):
+1) cd C:\Users\... <- this should point to where you saved the files
+2) python3 Problem3_Kruskal.py < park_input1.txt (For input files 2 - 8, change the file name accordingly)
+
