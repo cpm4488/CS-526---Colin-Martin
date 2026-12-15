@@ -38,7 +38,7 @@ solve() calls read_mountain(), then longest_run(), then prints the result.
 
 --How to run (command prompt):
 1) cd C:\Users\... <- this should point to where you saved the files
-2) python3 Problem1_Ski.py ski_input1.txt (For input files 2 - 8, change the file name accordingly)
+2) python3 Problem1_Ski.py < ski_input1.txt (For input files 2 - 8, change the file name accordingly)
 
 Problem 2 (Flood) --------------------------------------------
 
